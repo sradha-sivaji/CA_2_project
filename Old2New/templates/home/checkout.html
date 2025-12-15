@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Secure Checkout{% endblock %}
+
+{% block body %}
+
+<style>
+    body, #page-container {
+        background: transparent !important;
+    }
+</style>
+
+<div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;">
+    <img src="{% static 'home/images/img/back.png' %}" 
+            alt="Background" 
+            style="width: 100%; height: 100%; object-fit: cover;">
+    
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7);"></div>
+</div>
+
+<div class="container my-5" style="position: relative;">
+
+    {% if thank %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="glass-card p-5">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+                </div>
+                <h2 class="text-success mb-3">Order Placed Successfully!</h2>
+                <p class="text-muted">Thank you for shopping with us.</p>
+                
+                <div class="p-4 my-4" style="background: rgba(255,255,255,0.05); border-radius: 15px;">
+                    <h5 class="text-light">Your Tracking ID:</h5>
+                    <h1 class="display-4 font-weight-bold text-white">{{ id }}</h1>
+                </div>
+
+                <div class="mt-4">
+                    <a href="/trackorder" class="btn btn-outline-light mx-2">Track Order</a>
+                    <a href="/" class="btn btn-primary mx-2">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="font-weight-bold text-white">Secure Checkout</h2>
+        </div>
+
+        <div class="col-md-4 order-md-2 mb-4">
+            <div class="glass-card">
+                <div class="card-body">
+                    <h4 class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-muted">Your Cart</span>
+                        <span class="badge badge-primary badge-pill">{{ cart_items|length }}</span>
+                    </h4>
+                    
+                    <ul class="list-group mb-3" style="background: transparent;">
+    {% for item in cart_items %}
+    <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+        
+        <div class="d-flex align-items-center">
+            <img src="{{ item.image.url }}" class="checkout-img mr-3">
+            <div class="cart-item-details">
+                <h6 class="my-0 text-white">{{ item.name }}</h6>
+                <small class="text-muted">&#8364;{{ item.price }} x {{ item.qty }}</small>
+            </div>
+        </div>
+        
+        <div class="d-flex align-items-center">
+            <span class="text-warning font-weight-bold mr-3">&#8364;{{ item.total }}</span>
+            
+            {# NEW REMOVE BUTTON #}
+            <button class="btn btn-sm btn-outline-danger remove-item-btn" 
+                    data-item-id="{{ item.id }}" 
+                    style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">
+                <i class="fas fa-trash-alt" style="font-size: 0.7rem;"></i>
+            </button>
+        </div>
+    </li>
+    {% endfor %}
+    
+    <li class="list-group-item d-flex justify-content-between bg-transparent mt-2 border-top" style="border-color: rgba(255,255,255,0.1) !important;">
+        <span class="text-white h5">Total</span>
+        <strong class="text-warning h4">&#8364;{{ cart_total }}</strong>
+    </li>
+</ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8 order-md-1">
+            <div class="glass-card">
+                <div class="card-body p-4">
+                    <h4 class="mb-4 text-white"><i class="fas fa-map-marker-alt mr-2"></i> Shipping Address</h4>
+                    
+                    <form method="post" action="/checkout" id="checkoutForm">{% csrf_token %}
+                        <input type="hidden" name="itemsJson" id="itemsJson">
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="name">First Name</label>
+                                <input type="text" class="form-control" name="name" id="name" required>
+                            </div>
+                             {# NEW: Last Name Field #}
+                            <div class="col-md-4 mb-3">
+                                <label for="lname">Last Name</label>
+                                <input type="text" class="form-control" name="lname" id="lname">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="email">Email</label>
+                                <input type="email" class="form-control" name="email" id="email" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="address1">Address</label>
+                            <input type="text" class="form-control" name="address1" id="address1" placeholder="1234 Main St" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="address2">Address 2 <span class="text-muted">(Optional)</span></label>
+                            <input type="text" class="form-control" name="address2" id="address2">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="city">City</label>
+                                <input type="text" class="form-control" name="city" id="city" required>
+                            </div>
+                            {# CHANGED: State to County #}
+                            <div class="col-md-4 mb-3">
+                                <label for="county">County</label>
+                                <input type="text" class="form-control" name="state" id="county" required>
+                            </div>
+                            {# CHANGED: Zip to Eircode #}
+                            <div class="col-md-4 mb-3">
+                                <label for="eircode">Eircode</label>
+                                <input type="text" class="form-control" name="zip_code" id="eircode" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="phone">Phone</label>
+                            <input type="tel" class="form-control" name="phone" id="phone" required>
+                            <div id="phone-error" class="text-danger mt-1" style="display:none;">
+                                Please enter a valid 10-digit phone number (numbers only).
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success btn-lg btn-block mt-4 shadow" type="submit">
+                            <b>Place Order</b>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+    /* Ensure checkout-img style is defined */
+    .checkout-img {
+        width: 50px; 
+        height: 50px; 
+        border-radius: 5px; 
+        object-fit: cover;
+    }
+    
+    /* FIX: Force Cart Item details column to wrap gracefully */
+    .cart-item-details {
+        max-width: 120px; /* Adjust this value if names are very long */
+        word-break: break-word;
+    }
+
+    label {
+        color: white !important;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+    .form-control {
+        background: rgba(0, 0, 0, 0.3) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+        border-radius: 10px;
+    }
+    .form-control:focus {
+        background: rgba(0, 0, 0, 0.5) !important;
+        border-color: #764ba2 !important;
+        box-shadow: 0 0 10px rgba(118, 75, 162, 0.5) !important;
+    }
+    ::placeholder { 
+        color: rgba(255, 255, 255, 0.5) !important;
+        opacity: 1; 
+    }
+</style>
+
+{% endblock %}
+{% block script %}
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script> 
+<script>
+    $(document).ready(function() {
+        
+        // --- 1. REMOVE ITEM LOGIC ---
+        // Get the CSRF token reliably from the hidden form input
+        const csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
+        
+        $('.remove-item-btn').on('click', function(e) {
+            e.preventDefault();
+            const button = $(this);
+            const itemID = button.data('item-id');
+
+            if (confirm("Are you sure you want to remove this item from your cart?")) {
+                $.ajax({
+                    url: '/ajax/remove-item/', 
+                    type: 'POST',
+                    data: {
+                        'item_id': itemID,
+                        'csrfmiddlewaretoken': csrfToken
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                        if (data.status === 'removed') {
+                            window.location.reload();
+                        } else {
+                            alert('Error: Could not remove item. ' + (data.message || ''));
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
+                        alert('A communication error occurred. Check server logs.');
+                    }
+                });
+            }
+        });
+
+        // --- 2. FORM SUBMISSION AND PHONE VALIDATION LOGIC ---
+        $('#checkoutForm').on('submit', function(e) {
+            const phoneInput = $('#phone');
+            const phoneError = $('#phone-error');
+            const phoneNumber = phoneInput.val().trim();
+            
+            // Regex: Checks for exactly 10 digits ([0-9]{10}) and nothing else (^)
+            const phoneRegex = /^\d{10}$/; 
+
+            if (!phoneRegex.test(phoneNumber)) {
+                e.preventDefault(); // Stop form submission
+                phoneError.show();
+                phoneInput.focus();
+                // Optionally add a temporary error class
+                phoneInput.addClass('is-invalid'); 
+                return false;
+            } else {
+                phoneError.hide();
+                phoneInput.removeClass('is-invalid');
+                // Allow form submission to proceed
+                return true;
+            }
+        });
+
+        // Hide validation message on input change
+        $('#phone').on('input', function() {
+            $(this).removeClass('is-invalid');
+            $('#phone-error').hide();
+        });
+    });
+</script>
+{% endblock script %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us{% endblock title %}
+
+{% block body %}
+<div class="container d-flex align-items-center justify-content-center my-5">
+    <div class="glass-card p-5 col-md-8">
+        
+        {% if name %}
+        <div class="text-center">
+            <i class="fas fa-envelope-open-text text-success mb-3" style="font-size: 4rem;"></i>
+            <h2>Thanks {{name}}!</h2>
+            <p class="text-muted">Your message has reached us. We will respond soon.</p>
+            <a href="/" class="btn btn-primary mt-3">Back Home</a>
+        </div>
+        {% else %}
+        
+        <h2 class="text-center mb-4 font-weight-bold">Contact Us</h2>
+        <form action="https://formsubmit.co/YOUR_EMAIL_HERE" method="POST">
+             {% csrf_token %}
+             <div class="form-group">
+                 {{ form.as_p }}
+             </div>
+             
+             <button class="btn btn-success btn-lg btn-block mt-4" type="submit">
+                 Send Message
+             </button>
+        </form>
+
+        <style>
+            label { color: #ccc; }
+            input, textarea {
+                background: rgba(0,0,0,0.3) !important;
+                border: 1px solid rgba(255,255,255,0.1) !important;
+                color: white !important;
+                border-radius: 8px;
+                padding: 10px;
+                width: 100%;
+            }
+        </style>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

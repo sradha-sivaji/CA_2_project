@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Book Nest Receipt</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      background-image: linear-gradient(135deg, #ffffff, #000000);
+      padding: 30px;
+      width: 100%;
+      height: 900px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .logo {
+      width: 120px;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-size: 24px;
+      color: #2c3e50;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+    }
+    th {
+      background-color: #3498db;
+      color: white;
+      padding: 10px;
+    }
+    td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+    .total {
+      text-align: right;
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .footer {
+      margin-top: 40px;
+      font-size: 13px;
+      text-align: center;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="logo.png" class="logo" alt="Book Nest Logo">
+    <div class="title">Receipt - Book Nest 📘</div>
+  </div>
+
+  <p><strong>Order ID:</strong> {{ order.order_id }}</p>
+  <p><strong>Name:</strong> {{ order.name }}</p>
+  <p><strong>Email:</strong> {{ order.email }}</p>
+  <p><strong>Shipping Address:</strong> {{ order.address }}</p>
+
+  <table>
+    <tr>
+      <th>Book</th>
+      <th>Qty</th>
+      <th>Price</th>
+      <th>Total</th>
+    </tr>
+    {% for item in books %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td>{{ item.qty }}</td>
+      <td>₹{{ item.price }}</td>
+      <td>₹{{ item.total }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="total">Grand Total: ₹{{ pdf_total }}</div>
+
+  <h3 class="footer" style="color: #000000;font-size: medium;">
+    Thank you for shopping with Book Nest! You’re helping stories find homes. 🌟
+  </h3>
+</body>
+</html>

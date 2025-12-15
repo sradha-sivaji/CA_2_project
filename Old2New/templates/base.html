@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+  {% load static %}
+  <title>{% block title %}Old2New{% endblock title %}</title>
+
+  <style>
+      /* =========================================
+         GLOBAL DARK THEME & GRADIENTS
+         ========================================= */
+      :root {
+          --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          --dark-bg: linear-gradient(to right, #0f0c29, #302b63, #24243e);
+          --glass-bg: rgba(255, 255, 255, 0.1);
+          --glass-border: 1px solid rgba(255, 255, 255, 0.2);
+          --text-color: #f1f1f1;
+      }
+
+      body {
+          background: var(--dark-bg);
+          color: var(--text-color);
+          font-family: 'El Messiri', sans-serif;
+          min-height: 100vh;
+      }
+
+      /* Navbar Styling */
+      .navbar {
+          background: rgba(0, 0, 0, 0.6) !important;
+          backdrop-filter: blur(10px);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .navbar-brand b {
+          background: -webkit-linear-gradient(#fff, #999);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          font-size: 1.5rem;
+      }
+      .nav-link {
+          color: rgba(255,255,255,0.8) !important;
+          font-weight: 500;
+          transition: 0.3s;
+      }
+      .nav-link:hover {
+          color: #fff !important;
+          text-shadow: 0 0 10px rgba(255,255,255,0.5);
+      }
+
+      /* Glassmorphism Cards (Apply this class to containers) */
+      .glass-card, .card, .jumbotron, .modal-content, .list-group-item {
+          background: var(--glass-bg) !important;
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: var(--glass-border) !important;
+          box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+          color: white !important;
+          border-radius: 15px !important;
+      }
+
+      /* Inputs Styling */
+      .form-control {
+          background: rgba(0, 0, 0, 0.4);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: white !important;
+          border-radius: 30px;
+          padding: 20px;
+      }
+      .form-control:focus {
+          background: rgba(0, 0, 0, 0.6);
+          border-color: #764ba2;
+          box-shadow: 0 0 10px rgba(118, 75, 162, 0.5);
+      }
+
+      /* Buttons Styling */
+      .btn-primary, .btn-success {
+          background: var(--primary-gradient);
+          border: none;
+          border-radius: 30px;
+          padding: 10px 25px;
+          font-weight: bold;
+          transition: transform 0.2s;
+      }
+      .btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      }
+
+      /* Popover Fixes */
+      /* Popover Fixes */
+      .popover {
+          background: #2a2a2a;
+          border: 1px solid #444;
+          color: white;
+          max-width: 300px; /* Limit width */
+      }
+      .popover-header {
+          background: #333;
+          border-bottom: 1px solid #444;
+          color: white;
+      }
+      
+      /* CRITICAL FIX: This stops the images from exploding */
+      .popover-body img {
+          width: 50px !important;
+          height: 50px !important;
+          object-fit: cover !important;
+          border-radius: 5px;
+          margin-right: 10px;
+      }
+      
+      /* Adds a scrollbar if you have too many items */
+      .popover-body { 
+          color: #ddd; 
+          max-height: 300px;
+          overflow-y: auto;
+          overflow-x: hidden;
+      }
+      
+      /* Footer */
+      #footer {
+          background: rgba(0,0,0,0.8) !important;
+          color: #aaa;
+          border-top: 1px solid rgba(255,255,255,0.1);
+      }
+      
+      /* Page Layout */
+      #page-container { position: relative; min-height: 100vh; }
+      #content-wrap { padding-bottom: 4rem; }
+      #footer { position: absolute; bottom: 0; width: 100%; height: 3rem; display: flex; align-items: center; justify-content: center; }
+
+      /* Dropdown Menu */
+      .dropdown-menu {
+          background: #222;
+          border: 1px solid #444;
+      }
+      .dropdown-item { color: white !important; }
+      .dropdown-item:hover { background: #333; }
+
+      .checkout-img {
+          width: 50px; height: 50px; border-radius: 5px; object-fit: cover;
+      }
+  </style>
+</head>
+
+<body>
+
+<div id="page-container">
+  
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top shadow-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#" data-toggle="modal" data-target="#aboutModal" style="cursor: pointer;">
+    <b>Old2New</b></a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo02">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarTogglerDemo02">
+        <ul class="navbar-nav mr-auto mt-2 mt-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'TrackOrder' %}">Track Order</a></li>
+          
+        </ul>
+
+        <form action="search" method="get" class="form-inline my-2 my-lg-0 mr-3">
+          {% csrf_token %}
+          <div class="input-group">
+            <input class="form-control" style="padding: 10px 15px; border-radius: 20px 0 0 20px;" name="search" type="search" placeholder="Search...">
+            <div class="input-group-append">
+              <button class="btn btn-outline-light" style="border-radius: 0 20px 20px 0; border: 1px solid rgba(255,255,255,0.1); border-left: none;" type="submit">
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <a tabindex="0" type="button" id='popcart' class="btn btn-outline-warning mr-2" data-trigger="focus" role="button" data-html="true" data-container="body" data-toggle="popover" data-placement="bottom" title="Cart Items" data-content="Empty">
+  <i class="fas fa-shopping-cart"></i> <span id='cart'>0</span>
+</a>
+        <button type="button" id="yoclear" class="btn btn-sm btn-outline-danger mr-3">Clear</button>
+
+        {% if user.is_authenticated %}
+        <div class="dropdown">
+          <button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown">
+            Hey, {{request.user.username}}
+          </button>
+          <div class="dropdown-menu dropdown-menu-right">
+            <a class="dropdown-item" href="{% url 'sell_item' %}">Sell Item</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-danger" href="/logout">Logout</a>
+          </div>
+        </div>
+        {% else %}
+        <button type="button" class="btn btn-outline-light mx-2" data-toggle="modal" data-target="#loginmodal">Login</button>
+        <button type="button" class="btn btn-light" data-toggle="modal" data-target="#signupmodal">Signup</button>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <div id="content-wrap" style="padding-top: 80px;">
+      {% for message in messages %}
+      <div class="alert alert-{{message.tags}} alert-dismissible fade show container mt-3" role="alert">
+        <strong>Message:</strong> {{message}}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      {% endfor %}
+
+      {% block body %}
+      {% endblock body %}
+  </div>
+
+  <footer id="footer">
+      <div class="container text-center">
+          <small>&copy; 2025 <b>Old2New</b> | Sustainable Fashion</small>
+      </div>
+  </footer>
+
+</div>
+
+<div class="modal fade" id="signupmodal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content glass-card p-4">
+      <div class="modal-header border-0">
+        <h5 class="modal-title font-weight-bold">Create Account</h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <form action="/signup" method="post">{% csrf_token %}
+          <div class="form-group"><input type="text" class="form-control" name='username' placeholder="Username" required></div>
+          <div class="form-row">
+             <div class="col"><input type="text" class="form-control" name='fname' placeholder="First Name" required></div>
+             <div class="col"><input type="text" class="form-control" name='lname' placeholder="Last Name" required></div>
+          </div>
+          <div class="form-group mt-3"><input type="email" class="form-control" name='signupemail' placeholder="Email" required></div>
+          <div class="form-group"><input type="password" class="form-control" name='pass1' placeholder="Password" required></div>
+          <div class="form-group"><input type="password" class="form-control" name='pass2' placeholder="Confirm Password" required></div>
+          <button type="submit" class="btn btn-success btn-block mt-4">Sign Up</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="loginmodal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content glass-card p-4">
+        <div class="modal-header border-0">
+            <h5 class="modal-title font-weight-bold">Welcome Back</h5>
+            <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+        </div>
+        <div class="modal-body">
+            <form action="/login" method="post">{% csrf_token %}
+                <div class="form-group">
+                    <input type="text" class="form-control" name='loginusername' placeholder="Username" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-control" name='loginpass' placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-4">Login</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <small>No account? <a href="#" data-dismiss="modal" data-toggle="modal" data-target="#signupmodal" class="text-warning">Sign up here</a></small>
+            </div>
+
+            <hr style="border-top: 1px solid rgba(255,255,255,0.1);">
+            <div class="text-center">
+                <a href="/admin" class="btn btn-sm btn-outline-light">
+                    <i class="fas fa-user-shield"></i> Admin Login
+                </a>
+            </div>
+
+        </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="aboutModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content glass-card p-4">
+      
+      <div class="modal-header border-0">
+        <h5 class="modal-title font-weight-bold text-warning">
+            <i class="fas fa-recycle mr-2"></i> The Old2New Mission
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <h4 class="text-white mb-3" style="font-weight: 300;">Don't let fashion go to waste.</h4>
+        
+        <p class="text-light mb-4" style="opacity: 0.9; line-height: 1.6;">
+            <b>Old2New</b> is more than a store; it's a movement against fast fashion. 
+            We connect people to give pre-loved clothes a second life, reducing landfill waste 
+            while helping you earn cash and find affordable styles.
+        </p>
+
+        <hr style="border-color: rgba(255,255,255,0.1);">
+
+        <div class="row mt-4">
+            <div class="col-4">
+                <i class="fas fa-leaf text-success fa-2x mb-2"></i>
+                <p class="small font-weight-bold">Sustainable</p>
+            </div>
+            <div class="col-4">
+                <i class="fas fa-infinity text-info fa-2x mb-2"></i>
+                <p class="small font-weight-bold">Circular</p>
+            </div>
+            <div class="col-4">
+                <i class="fas fa-hand-holding-usd text-warning fa-2x mb-2"></i>
+                <p class="small font-weight-bold">Value</p>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-primary mt-4 px-4 shadow" data-dismiss="modal" style="border-radius: 50px;">
+            Join the Movement
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+
+<script>
+    // 1. CLEAR CART LOGIC (Keep this)
+    document.addEventListener("DOMContentLoaded", function () {
+        const clearBtn = document.getElementById("yoclear");
+        if (clearBtn) {
+            clearBtn.addEventListener("click", function () {
+                // ... (existing clear cart fetch logic) ...
+                fetch("{% url 'ajax_clear_cart' %}", {
+                    method: "GET", 
+                    headers: { "X-Requested-With": "XMLHttpRequest" } 
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "cleared") {
+                        document.getElementById("cart").innerText = data.cart_count;
+                        // Update popover content to empty state
+                        $('#popcart').attr('data-content', '<p class="mb-0 text-center p-3 text-white">Your cart is empty 🛒</p>');
+                        $('#popcart').popover('hide');
+                    }
+                });
+            });
+        }
+    });
+
+
+    // --- CRITICAL FINAL VERSION FOR base.html SCRIPT ---
+// (Replace the entire block inside your <script> tags at the bottom of base.html)
+
+$(document).ready(function() {
+    
+    // 1. Clear Cart Logic (Ensure this is outside the AJAX chain)
+    // ... (Keep your existing clear cart fetch logic here) ...
+    document.addEventListener("DOMContentLoaded", function () {
+        const clearBtn = document.getElementById("yoclear");
+        if (clearBtn) {
+            clearBtn.addEventListener("click", function () {
+                fetch("{% url 'ajax_clear_cart' %}", {
+                    method: "GET", 
+                    headers: { "X-Requested-With": "XMLHttpRequest" } 
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "cleared") {
+                        document.getElementById("cart").innerText = data.cart_count;
+                        $('#popcart').attr('data-content', '<p class="mb-0 text-center p-3 text-white">Your cart is empty 🛒</p>');
+                        $('#popcart').popover('hide');
+                    }
+                });
+            });
+        }
+    });
+
+    // 2. Function to attach the popover click handler (CRITICAL STEP)
+    function attachPopoverToggle() {
+        // Use .off() to remove any stale handlers, and then attach the new one
+        $('#popcart').off('click').click(function(e) {
+            e.preventDefault(); // Prevent default link behavior
+            $(this).popover('toggle');
+        });
+    }
+
+    // 3. Immediate Initialization with "Loading" state
+    $('#popcart').popover({
+        html: true,
+        trigger: 'manual', 
+        placement: 'bottom',
+        content: '<p class="text-center text-info my-2"><i class="fas fa-spinner fa-spin"></i> Loading cart...</p>'
+    });
+    
+    // CRITICAL: Attach the click handler immediately on load
+    attachPopoverToggle();
+
+
+    // 4. Fetch the real content asynchronously
+    fetch("{% url 'load_initial_cart' %}", {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Update the cart count number
+        document.getElementById("cart").innerText = data.cart_count || 0;
+        
+        // Update the popover content data attribute
+        $('#popcart').attr('data-content', data.cart_html);
+        
+        // Re-initialize the popover to pick up the new content (important for caching)
+        $('#popcart').popover('dispose');
+        $('#popcart').popover({
+            html: true,
+            trigger: 'manual', 
+            placement: 'bottom',
+            content: data.cart_html
+        });
+        
+        // Re-attach the click handler one more time just to be safe
+        attachPopoverToggle();
+
+    })
+    .catch(error => {
+        console.error('Error fetching initial cart:', error);
+        // Fallback for popover initialization
+        $('#popcart').attr('data-content', 'Error loading cart items.');
+    });
+});
+    
+
+</script>
+
+{% block script %}{% endblock script %}
+</body>
+</html>

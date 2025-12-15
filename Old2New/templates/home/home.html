@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Old2New{% endblock title %}
+
+{% block body %}
+
+<style>
+   
+    .hero-overlay {
+        position: absolute;
+        top: 0; 
+        left: 0; 
+        width: 100%; 
+        height: 100%; 
+        background: linear-gradient(to bottom, rgba(15, 12, 41, 0.3), rgba(15, 12, 41, 0.2)); 
+    }
+    
+    .hero-content {
+        height: 100%; 
+        position: relative; 
+        z-index: 2; 
+        padding-top: 150px;
+    }
+</style>
+
+<div style="position: relative; width: 100%; overflow: hidden;">
+
+    <img src="{% static 'home/images/img/back.png' %}" 
+         alt="Background" 
+         style="width: 100%; height: auto; display: block; z-index: 0;">
+
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(15, 12, 41, 0.3), rgba(15, 12, 41, 0.6)); z-index: 1;"></div>
+
+    <div class="container text-center" 
+         style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; width: 100%;">
+        
+        <h1 class="display-3 font-weight-bold text-white mb-3" style="text-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+            Old Clothes Sitting Idle?
+        </h1>
+        
+        <h3 class="text-light mb-5" style="font-weight: 300; opacity: 0.9;">
+            Turn your pre-loved styles into <span class="text-warning">instant cash</span>.
+        </h3>
+        
+        <a href="{% url 'sell_item' %}" class="btn btn-success btn-lg shadow-lg px-5 py-3" style="border-radius: 50px; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px;">
+            <b>Sell Now</b> <i class="fas fa-arrow-right ml-2"></i>
+        </a>
+
+    </div>
+</div>
+
+<div class="container text-center my-5">
+    <div class="animate__animated animate__bounce animate__infinite">
+        <p class="text-muted mb-0">Scroll to Explore</p>
+        <i class="fas fa-chevron-down text-warning" style="font-size: 1.5rem;"></i>
+    </div>
+</div>
+
+{% for product, range in allProds %}
+<div class="container my-5">
+    
+    <h2 class="text-left mb-4 pl-3" style="border-left: 5px solid #764ba2; color: #fff;">
+        {{ product.0.category }}
+    </h2>
+
+    <div id="carouselExampleControls{{forloop.counter}}" class="carousel slide" data-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="row justify-content-center">
+                    {% for i in product|slice:"0:5" %}
+                    <div class="col-md-2 col-sm-6 mb-4">
+                        <div class="card glass-card h-100 border-0">
+                        <div style="height: 200px; overflow: hidden; border-radius: 15px 15px 0 0;">
+                            <a href="/product/{{ i.item_id }}">
+                                <img src='{{i.image.url}}' class="card-img-top" style="width: 100%; height: 100%; object-fit: cover;">
+                            </a>
+                        </div>
+                        
+                        <div class="card-body text-center p-3 d-flex flex-column">
+                            <a href="/product/{{ i.item_id }}" style="text-decoration: none;">
+                                <h6 class="card-title text-white mb-2" id="namepr{{i.item_id}}" style="font-size: 0.9rem;">
+                                    {{i.name|truncatechars:20}}
+                                </h6>
+                            </a>
+                                <p class="card-text text-warning font-weight-bold mb-3">&#8364;{{i.price}}</p>
+                                <span id='divpr{{i.item_id}}' class="mt-auto">
+                                    <button id="pr{{ i.item_id }}" class="btn btn-sm btn-outline-light btn-block cart">Add To Cart</button> 
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="row justify-content-center">
+                    {% for i in product|slice:"5:" %}
+                    <div class="col-md-2 col-sm-6 mb-4">
+                        <div class="card glass-card h-100 border-0">
+                            <div style="height: 200px; overflow: hidden; border-radius: 15px 15px 0 0;">
+                                <a href="/product/{{ i.item_id }}">
+                                    <img src='{{i.image.url}}' class="card-img-top" style="width: 100%; height: 100%; object-fit: cover;">
+                                </a>
+                            </div>
+
+                            <div class="card-body text-center p-3 d-flex flex-column">
+                                <a href="/product/{{ i.item_id }}" style="text-decoration: none;">
+                                    <h6 class="card-title text-white mb-2" id="namepr{{i.item_id}}" style="font-size: 0.9rem;">
+                                        {{i.name|truncatechars:20}}
+                                    </h6>
+                                </a>
+                                <p class="card-text text-warning font-weight-bold mb-3">&#8364;{{i.price}}</p>
+                                <span id='divpr{{i.item_id}}' class="mt-auto">
+                                    <button id="pr{{i.item_id}}" class="btn btn-sm btn-outline-light btn-block cart">Add To Cart</button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% if forloop.counter|divisibleby:5 and forloop.counter > 0 and not forloop.last %}
+                        </div></div><div class="carousel-item"><div class="row justify-content-center">
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <a class="carousel-control-prev" href="#carouselExampleControls{{forloop.counter}}" role="button" data-slide="prev" style="width: 5%;">
+            <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+            <span class="sr-only">Previous</span>
+        </a>
+        <a class="carousel-control-next" href="#carouselExampleControls{{forloop.counter}}" role="button" data-slide="next" style="width: 5%;">
+            <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+            <span class="sr-only">Next</span>
+        </a>
+    </div>
+</div>
+{% endfor %}
+<div class="container mb-5 mt-5">
+    <div class="glass-card p-5 text-center">
+        <h2 class="font-weight-bold text-white mb-3">Why Choose Old2New?</h2>
+        <p class="text-light mx-auto" style="max-width: 600px; opacity: 0.8;">
+            We are dedicated to reducing textile waste. By buying and selling pre-loved clothing, 
+            you are directly contributing to a greener, more sustainable planet.
+        </p>
+        
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <i class="fas fa-tshirt fa-3x text-warning mb-3"></i>
+                <h5 class="text-white">Sell Easily</h5>
+                <p class="small text-muted">Upload items in seconds.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-shopping-bag fa-3x text-info mb-3"></i>
+                <h5 class="text-white">Buy Smart</h5>
+                <p class="small text-muted">Branded clothes for less.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-globe-europe fa-3x text-success mb-3"></i>
+                <h5 class="text-white">Save Earth</h5>
+                <p class="small text-muted">Reduce landfill waste.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock body %}
+
+{% block script %}
+<script>
+    // Since the Add to Cart buttons use the class '.cart', we attach the handler here.
+    $('.cart').click(function(e) {
+        e.preventDefault(); // Prevent default link behavior
+        var idstr = this.id.toString();
+        var itemID = idstr.replace('pr', '');
+        var clickedButton = this; // CRITICAL: Store the clicked button element
+
+        // Fetch Request
+        fetch('/ajax/add-to-cart/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: "item_id=" + itemID
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Check for errors first
+            if (data.error) {
+                console.error('Add to Cart Error:', data.error);
+                return;
+            }
+
+            // 1. Update Cart Number
+            document.getElementById("cart").innerText = data.cart_count;
+
+            var pop = $('#popcart');
+
+            // 2. Update the underlying data-content attribute
+            pop.attr('data-content', data.cart_html);
+            
+            // 3. Dispose, Re-initialize, and Show popover (to load new content)
+            pop.popover('dispose'); 
+            pop.popover({
+                html: true,
+                trigger: 'manual',
+                placement: 'bottom',
+                content: data.cart_html
+            });
+            pop.popover('show');
+            setTimeout(() => { pop.popover('hide'); }, 3000);
+            
+            
+            // --- BUTTON TEXT FEEDBACK FIX ---
+            // Change button appearance using the stored 'clickedButton' reference
+            $(clickedButton).html('Item Added <i class="fas fa-check"></i>')
+                             .removeClass('btn-outline-light')
+                             .addClass('btn-success');
+            
+            // Change it back after 2.5 seconds:
+            setTimeout(() => {
+                $(clickedButton).html('Add To Cart')
+                                .removeClass('btn-success')
+                                .addClass('btn-outline-light');
+            }, 2500);
+            // --- END BUTTON FIX ---
+        })
+        .catch(error => {
+            console.error('Add to Cart Fetch Error:', error);
+            alert('Could not connect to the server to add item.');
+        });
+    });
+
+    // The click handler for the navbar icon (popcart) is correctly in base.html. 
+    // We don't need to repeat it here.
+</script>
+{% endblock script %}

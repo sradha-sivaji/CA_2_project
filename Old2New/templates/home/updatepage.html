@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load tag_library %}
+
+{% block title %}Tracking Status #{{ updates.0.order.order_id }}{% endblock title %}
+
+{% block body %}
+<div class="container mt-5">
+
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8 text-center">
+            <h1 class="font-weight-bold">Order #{{ updates.0.order.order_id }}</h1>
+            <p class="text-muted">Estimated Delivery in <span class="text-warning h4">{{ updates.0.daysleft }} days</span></p>
+        </div>
+    </div>
+
+    <div class="glass-card p-4 mb-5">
+        <div id="truck-container" style="position: relative; height: 60px; width: 100%;">
+            <div id="truck-wrapper" style="position: absolute; left: 0; top: 10px;">
+                <svg id="delivery-truck" width="80" height="50" viewBox="0 0 60 40">
+                  <path d="M0 10 L40 10 L40 30 L0 30 Z" fill="#ffc107" />
+                  <rect x="40" y="15" width="15" height="15" fill="#555" />
+                  <circle cx="10" cy="30" r="5" fill="#fff" />
+                  <circle cx="35" cy="30" r="5" fill="#fff" />
+                  <circle cx="50" cy="30" r="5" fill="#fff" />
+                  <path d="M-10 15 L-20 15 M-10 20 L-25 20 M-10 25 L-18 25" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
+                </svg>
+            </div>
+            <div style="position: absolute; bottom: 5px; width: 100%; height: 2px; background: rgba(255,255,255,0.2); border-bottom: 2px dashed rgba(255,255,255,0.5);"></div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {% if updates %}
+                <div class="list-group">
+                {% for update in updates %}
+                    <div class="list-group-item mb-3 p-4 border-0 d-flex align-items-center">
+                        <div class="mr-4 text-center">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 193, 7, 0.2); color: #ffc107; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                <i class="fas fa-box-open"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1 text-white">{{ update.update }}</h5>
+                            <small class="text-muted"><i class="far fa-clock"></i> {{ update.timestamp }}</small>
+                        </div>
+                        
+                        <div class="text-right">
+                             <span class="badge badge-warning badge-pill p-2">{{ update.daysleft }} Days Left</span>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-spinner fa-spin fa-3x text-muted mb-3"></i>
+                    <h3>Awaiting Updates</h3>
+                    <p class="text-muted">The seller has received your order and will update the status soon.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<style>
+    #truck-wrapper { animation: driveTruck 3s ease-out forwards; }
+    @keyframes driveTruck {
+        0% { left: 0%; opacity: 0; }
+        10% { opacity: 1; }
+        100% { left: 85%; }
+    }
+</style>
+{% endblock body %}

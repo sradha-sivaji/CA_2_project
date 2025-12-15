@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Order - Old2New{% endblock title %}
+
+{% block body %}
+
+<div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;">
+    <img src="{% static 'home/images/img/img3.jpg' %}" 
+         alt="Background" 
+         style="width: 100%; height: 100%; object-fit: cover;">
+    
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6);"></div>
+</div>
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 70vh; position: relative; z-index: 2;">
+    
+    <div class="col-md-6">
+        <div class="card glass-card p-5 text-center">
+            <h2 class="mb-4">
+                <i class="fas fa-search-location text-warning mb-3" style="font-size: 3rem;"></i><br>
+                Track Your Shipment
+            </h2>
+            <p class="text-white-50 mb-4">Enter your unique Order ID to see real-time updates.</p>
+            
+            <form action="/trackorder" method='post'>{% csrf_token %}
+                <div class="form-group">
+                    <input type="text" class="form-control text-center" style="font-size: 1.5rem; letter-spacing: 2px;" id="order_id" name="order_id" placeholder="# ORDER ID" required>
+                </div>
+                <button class="btn btn-primary btn-block btn-lg mt-4" type="submit" id="track-button">
+                    <b>Track Now</b>
+                </button>
+            </form>
+
+            {% if error %}
+            <div class="alert alert-danger mt-4" style="background: rgba(220, 53, 69, 0.2); border: 1px solid #dc3545; color: #ffcccc;">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            {% if info %}
+            <div class="alert alert-info mt-4" style="background: rgba(23, 162, 184, 0.2); border: 1px solid #17a2b8; color: #d1ecf1;">
+                {{ info }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<audio id="honk-sound" src="{% static 'home/audio/honk.mp3' %}" preload="auto"></audio>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const trackBtn = document.getElementById("track-button");
+    const trackForm = document.querySelector("form[action='/trackorder']");
+    const honk = document.getElementById("honk-sound");
+
+    if (trackBtn && trackForm && honk) {
+      trackBtn.addEventListener("click", function (event) {
+        event.preventDefault(); 
+        honk.volume = 0.5;
+        honk.play().catch(e => console.log(e));
+        setTimeout(() => { trackForm.submit(); }, 600); 
+      });
+    }
+  });
+</script>
+{% endblock body %}
