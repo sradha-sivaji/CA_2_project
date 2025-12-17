@@ -1,89 +1,116 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Book Nest Receipt</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      font-size: 14px;
-      background-image: linear-gradient(135deg, #ffffff, #000000);
-      padding: 30px;
-      width: 100%;
-      height: 900px;
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    .logo {
-      width: 120px;
-      margin-bottom: 10px;
-    }
-    .title {
-      font-size: 24px;
-      color: #2c3e50;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 30px;
-    }
-    th {
-      background-color: #3498db;
-      color: white;
-      padding: 10px;
-    }
-    td {
-      border: 1px solid #ccc;
-      padding: 10px;
-    }
-    .total {
-      text-align: right;
-      margin-top: 20px;
-      font-size: 16px;
-      font-weight: bold;
-    }
-    .footer {
-      margin-top: 40px;
-      font-size: 13px;
-      text-align: center;
-      color: #666;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>Old2New Order Receipt</title>
+    <style>
+        /* General document settings for PDF compatibility */
+        body { 
+            font-family: Helvetica, sans-serif; /* Reliable font */
+            font-size: 10pt; 
+            color: #333; 
+            margin: 0; 
+            padding: 0;
+        }
+        
+        /* Header styles */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 10px;
+        }
+        .title {
+            font-size: 18pt;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        /* Customer Details */
+        .details p {
+            margin: 5px 0;
+        }
+        .details strong {
+            display: inline-block;
+            width: 150px; /* Aligns the data vertically */
+            font-weight: bold;
+        }
+
+        /* Item Table Styles - CRITICAL FOR LAYOUT */
+        .item-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .item-table th {
+            background-color: #3498db;
+            color: white;
+            padding: 8px;
+            text-align: left;
+        }
+        .item-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            font-size: 10pt;
+        }
+
+        /* Footer and Total */
+        .total {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 14pt;
+            font-weight: bold;
+            padding-top: 10px;
+            border-top: 2px solid #333;
+        }
+        .footer {
+            margin-top: 50px;
+            font-size: 9pt;
+            text-align: center;
+            color: #777;
+        }
+    </style>
 </head>
 <body>
-  <div class="header">
-    <img src="logo.png" class="logo" alt="Book Nest Logo">
-    <div class="title">Receipt - Book Nest 📘</div>
-  </div>
+    <div class="header">
+        <div class="title">ORDER RECEIPT</div>
+        <div style="font-size: 12pt; color: #555;">Old2New Sustainable Fashion</div>
+    </div>
 
-  <p><strong>Order ID:</strong> {{ order.order_id }}</p>
-  <p><strong>Name:</strong> {{ order.name }}</p>
-  <p><strong>Email:</strong> {{ order.email }}</p>
-  <p><strong>Shipping Address:</strong> {{ order.address }}</p>
+    <div class="details">
+        <p><strong>Order ID:</strong> {{ order.order_id }}</p>
+        <p><strong>Customer Name:</strong> {{ user.get_full_name|default:order.name }}</p>
+        <p><strong>Email:</strong> {{ order.email }}</p>
+        <p><strong>Shipping Address:</strong> {{ order.address }}</p>
+    </div>
 
-  <table>
-    <tr>
-      <th>Book</th>
-      <th>Qty</th>
-      <th>Price</th>
-      <th>Total</th>
-    </tr>
-    {% for item in books %}
-    <tr>
-      <td>{{ item.name }}</td>
-      <td>{{ item.qty }}</td>
-      <td>₹{{ item.price }}</td>
-      <td>₹{{ item.total }}</td>
-    </tr>
-    {% endfor %}
-  </table>
+    <table class="item-table">
+        <thead>
+            <tr>
+                <th style="width: 50%;">Product Name</th>
+                <th style="width: 10%; text-align: center;">Qty</th>
+                <th style="width: 20%; text-align: right;">Price (EUR)</th>
+                <th style="width: 20%; text-align: right;">Subtotal (EUR)</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in purchased_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td style="text-align: center;">{{ item.qty }}</td>
+                <td style="text-align: right;">€{{ item.price|floatformat:2 }}</td>
+                <td style="text-align: right;">€{{ item.total|floatformat:2 }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
 
-  <div class="total">Grand Total: ₹{{ pdf_total }}</div>
+    <div class="total">
+        Grand Total: €{{ total|floatformat:2 }}
+    </div>
 
-  <h3 class="footer" style="color: #000000;font-size: medium;">
-    Thank you for shopping with Book Nest! You’re helping stories find homes. 🌟
-  </h3>
+    <div class="footer">
+        Thank you for choosing to recycle and shop sustainably with Old2New!
+    </div>
 </body>
 </html>

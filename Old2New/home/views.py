@@ -1,3 +1,6 @@
+import os
+from django.conf import settings
+from django.contrib.staticfiles.finders import find
 from django.shortcuts import render, HttpResponse, redirect, get_object_or_404
 from .models import Item, Order, TrackUpdate, OrderUpdate
 from django.contrib.auth.models import User
@@ -12,6 +15,7 @@ from django.template.loader import render_to_string
 from xhtml2pdf import pisa
 import io
 import json
+
 
 def loginsignup(request):
     return render(request, 'home/loginlink.html')
@@ -32,34 +36,85 @@ def home(request):
     params = {'allProds': allProds}
     return render(request, 'home/home.html', params)
 
-def generate_pdf_receipt(request, order_id):
-    order = Order.objects.get(order_id=order_id)
-    items = json.loads(order.items_json)
+def link_callback(uri, rel):
+    """
+    Convert HTML URIs to absolute file system paths.
+    Required for xhtml2pdf to find images and static files.
+    """
+    # 1. Handle STATIC files (CSS, JS, Static Images)
+    if uri.startswith(settings.STATIC_URL):
+        path = find(uri.replace(settings.STATIC_URL, ""))
+        if path:
+            return path
     
-    # FIX: Use 'item_id__in'
+    # 2. Handle MEDIA files (User Uploads like Item Images)
+    elif uri.startswith(settings.MEDIA_URL):
+        path = os.path.join(settings.MEDIA_ROOT, uri.replace(settings.MEDIA_URL, ""))
+        if os.path.isfile(path):
+            return path
+            
+    # 3. Handle Other/Unknown URIs (The CRITICAL Fix)
+    # If the URI doesn't start with STATIC_URL or MEDIA_URL, 
+    # we return None to let Pisa gracefully ignore the link 
+    # (e.g., relative paths, internal links, favicon).
+    return None
+
+def generate_pdf_receipt(request, order_id):
+    # Retrieve the specific order object or raise a 404
+    order = get_object_or_404(Order, order_id=order_id)
+    
+    # --- CRITICAL FIX: Handle Single Quotes in JSON String ---
+    try:
+        # 1. Take the stored string.
+        json_string = order.items_json
+        
+        # 2. Replace Python's single quotes (',') with standard JSON double quotes (",")
+        # This converts the invalid Python dictionary string into a valid JSON string.
+        fixed_json_string = json_string.replace("'", '"')
+        
+        # 3. Load the corrected JSON string into a Python dictionary.
+        items = json.loads(fixed_json_string)
+        
+    except json.JSONDecodeError as e:
+        # If the data is still corrupt after fixing quotes, fail gracefully.
+        print(f"JSON Decode Error for Order {order_id}: {e}")
+        return HttpResponse("Error: Could not read purchased item data for this order (Data Corrupt).")
+    # --------------------------------------------------------
+
+    # Prepare data for the receipt template
     selected_items = Item.objects.filter(item_id__in=[int(k) for k in items.keys()])
     
     item_details = []
-    for item in selected_items:
-        qty = items[str(item.item_id)]
-        item_details.append({
-            'name': item.name,  # FIX: Your DB uses 'name', not 'item_name'
-            'price': item.price,
-            'qty': qty,
-            'total': qty * item.price
-        })
-    pdf_total = float(sum(x['total'] for x in item_details))
+    pdf_total = 0 
 
+    for item in selected_items:
+        qty = items.get(str(item.item_id), 0)
+        
+        if qty > 0:
+            total_price = qty * item.price
+            pdf_total += total_price
+            item_details.append({
+                'name': item.name, 
+                'price': item.price,
+                'qty': qty,
+                'total': total_price
+            })
+            
+    # Render HTML template (using 'purchased_items' as the key)
     html = render_to_string('receipt.html', {
         'order': order,
-        'books': item_details, 
+        'purchased_items': item_details, 
         'user': request.user,
         'total': pdf_total
     })
 
+    # Generate PDF
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = 'attachment; filename="receipt.pdf"'
-    pisa_status = pisa.CreatePDF(io.BytesIO(html.encode('UTF-8')), dest=response)
+    
+    pisa_status = pisa.CreatePDF(io.BytesIO(html.encode('UTF-8')), dest=response,
+        link_callback=link_callback) # <-- ADD THIS LINK CALLBACK)
+    
     return response if not pisa_status.err else HttpResponse('PDF creation failed')
 
 def handleSignup(request):
@@ -339,21 +394,18 @@ def TrackOrder(request):
 
         try:
             # --- 2. QUERY THE DATABASE ---
-            # We explicitly convert to int to catch non-number inputs like "abc" safely
-            # If order_id is just numbers, this works fine.
-            # If it fails, it jumps to 'except ValueError' below.
             order = Order.objects.get(order_id=order_id)
             
             # Query the updates
             updates = TrackUpdate.objects.filter(order=order).order_by('-timestamp')
             
-            return render(request, 'home/updatepage.html', {'updates': updates, 'order_id': order_id})
+            # --- CRITICAL FIX: Pass the full 'order' object ---
+            return render(request, 'home/updatepage.html', {'updates': updates, 'order_found': order})
             
         except Order.DoesNotExist:
             return render(request, 'home/trackorder.html', {'error': "❌ Tracking ID not found."})
             
         except ValueError:
-            # This catches cases where the user types letters instead of numbers
             return render(request, 'home/trackorder.html', {'error': "❌ Order ID must be a number."})
             
     return render(request, 'home/trackorder.html')

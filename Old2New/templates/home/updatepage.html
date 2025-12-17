@@ -9,8 +9,17 @@
 
     <div class="row justify-content-center mb-5">
         <div class="col-md-8 text-center">
-            <h1 class="font-weight-bold">Order #{{ updates.0.order.order_id }}</h1>
-            <p class="text-muted">Estimated Delivery in <span class="text-warning h4">{{ updates.0.daysleft }} days</span></p>
+            
+            <div class="d-flex justify-content-center align-items-center mb-3">
+                
+                {# --- ORDER ID AND ESTIMATE ONLY --- #}
+                <div>
+                    <h1 class="font-weight-bold mb-0">Order #{{ updates.0.order.order_id }}</h1>
+                    <p class="text-muted mt-1">Estimated Delivery in <span class="text-warning h4">{{ updates.0.daysleft }} days</span></p>
+                </div>
+                
+            </div>
+            
         </div>
     </div>
 
@@ -66,10 +75,16 @@
 </div>
 
 <style>
-    #truck-wrapper { animation: driveTruck 3s ease-out forwards; }
+    /* Setting the initial state and starting the animation */
+    #truck-wrapper { 
+        position: absolute; 
+        left: 0%; 
+        opacity: 1; 
+        animation: driveTruck 3s ease-out forwards; 
+    }
+
     @keyframes driveTruck {
-        0% { left: 0%; opacity: 0; }
-        10% { opacity: 1; }
+        0% { left: 0%; } 
         100% { left: 85%; }
     }
 </style>

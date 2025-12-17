@@ -15,7 +15,7 @@ urlpatterns = [
     path('save_item', views.save_item, name='save_item'),
     
     path('loginsignup', views.loginsignup, name='loginsignup'),
-    path('trackorder', views.TrackOrder, name='trackorder'),
+    path('track-order/', views.TrackOrder, name='trackorder'),
     path('search', views.search, name='search'),
     path('checkout', views.checkout, name='checkout'),
     path('contact', views.contact, name='contact'),

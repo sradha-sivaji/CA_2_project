@@ -37,14 +37,22 @@
                 </div>
 
                 <div class="mt-4">
-                    <a href="/trackorder" class="btn btn-outline-light mx-2">Track Order</a>
-                    <a href="/" class="btn btn-primary mx-2">Continue Shopping</a>
+                    
+                    {# --- NEW: DOWNLOAD RECEIPT BUTTON --- #}
+                    <a href="{% url 'generate_receipt' order_id=id %}" 
+                       class="btn btn-success btn-lg mx-2 mb-2">
+                        <i class="fas fa-file-pdf"></i> Download Receipt
+                    </a>
+                    
+                    <a href="/trackorder" class="btn btn-outline-light mx-2 mb-2">Track Order</a>
+                    <a href="/" class="btn btn-primary mx-2 mb-2">Continue Shopping</a>
                 </div>
             </div>
         </div>
     </div>
 
     {% else %}
+    
     <div class="row">
         <div class="col-12 text-center mb-5">
             <h2 class="font-weight-bold text-white">Secure Checkout</h2>
