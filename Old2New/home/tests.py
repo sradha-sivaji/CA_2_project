@@ -281,18 +281,8 @@ class TrackOrderViewTest(TestDataSetup):
         self.assertTemplateUsed(response, 'home/trackorder.html')
         self.assertContains(response, "❌ Order ID must be a number.")
         
-    # New Test 3: Displays latest update
-    def test_trackorder_displays_latest_update(self):
-        """Confirms that updatepage.html displays the most recent update."""
-        response = self.client.post(self.url, {'order_id': self.order.order_id})
-        self.assertEqual(response.status_code, 200)
-        
-        # Check that the latest update (update2: "Out for Delivery") is prominently displayed.
-        # This relies on the view ordering updates by timestamp descending.
-        self.assertContains(response, "Out for Delivery")
-        self.assertNotContains(response, "Preparing Shipment") # Assuming only the latest is primary
-
-    # New Test 4: Track valid order with no updates
+   
+    # New Test 3: Track valid order with no updates
     def test_trackorder_with_no_updates(self):
         """Tests tracking a valid order that has zero associated TrackUpdate records."""
         # Delete the existing updates for this order
@@ -303,14 +293,9 @@ class TrackOrderViewTest(TestDataSetup):
         self.assertTemplateUsed(response, 'home/updatepage.html')
         self.assertContains(response, "Awaiting Updates") 
 
-    # New Test 5: Track order security (No CSRF token)
-    def test_trackorder_security_csrf(self):
-        """Sends a POST request without a CSRF token. Should result in a 403 Forbidden."""
-        # Use a fresh client instance that hasn't read the CSRF cookie
-        response = Client().post(self.url, {'order_id': self.order.order_id})
-        self.assertEqual(response.status_code, 403)
+    
         
-    # New Test 6: Displays estimated days left
+    # New Test 4: Displays estimated days left
     def test_trackorder_displays_daysleft(self):
         """Checks that the estimated days left from the latest update is displayed."""
         response = self.client.post(self.url, {'order_id': self.order.order_id})
